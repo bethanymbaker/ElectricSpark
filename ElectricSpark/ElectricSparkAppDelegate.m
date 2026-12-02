@@ -14,12 +14,7 @@
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
 {
-    // Make a window and a viewcontroller
-    self.window = [[UIWindow alloc]initWithFrame:[[UIScreen mainScreen]bounds]];
-    self.electricShockViewController = [[ElectricSparkViewController alloc]initWithNibName:@"ElectricSparkViewController" bundle:Nil];
-    self.window.rootViewController = self.electricShockViewController;
-    [self.window makeKeyAndVisible];
-    
+    // The window and view controller are now created per scene; see ElectricSparkSceneDelegate.
     return YES;
 }
 							
@@ -48,6 +43,21 @@
 - (void)applicationWillTerminate:(UIApplication *)application
 {
     // Called when the application is about to terminate. Save data if appropriate. See also applicationDidEnterBackground:.
+}
+
+@end
+
+@implementation ElectricSparkSceneDelegate
+
+- (void)scene:(UIScene *)scene willConnectToSession:(UISceneSession *)session options:(UISceneConnectionOptions *)connectionOptions
+{
+    if (![scene isKindOfClass:[UIWindowScene class]]) {
+        return;
+    }
+    // Make a window and a viewcontroller
+    self.window = [[UIWindow alloc]initWithWindowScene:(UIWindowScene *)scene];
+    self.window.rootViewController = [[ElectricSparkViewController alloc]init];
+    [self.window makeKeyAndVisible];
 }
 
 @end

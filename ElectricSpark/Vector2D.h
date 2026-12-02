@@ -44,7 +44,7 @@
 - (float) length;
 - (float) lengthSquared;
 
-- (BOOL) isEqual:(Vector2D*)other;
+- (BOOL) isApproximatelyEqualTo:(Vector2D*)other;
 - (BOOL) isZero;
 
 - (Vector2D*) clean;
