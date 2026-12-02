@@ -15,7 +15,7 @@
     if (self) {
         self.radius = 11;
         self.green = 1.0f;
-        self.alpha = (float)drand48();
+        self.alpha = 0.35f + 0.65f*(float)drand48();  // random shade, never invisible
         self.color = [UIColor colorWithRed:self.red green:self.green blue:self.blue alpha:self.alpha];
         self.charge = 0;
     }

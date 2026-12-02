@@ -13,15 +13,10 @@
 @end
 
 @implementation ElectricSparkViewController
-- (id)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil
+// The view is created in code; UIKit sizes it to fill the window.
+- (void)loadView
 {
-    self = [super initWithNibName:nibNameOrNil bundle:nibBundleOrNil];
-    if (self) {
-        self.view = [[ElectricSparkView alloc]initWithFrame:[[UIScreen mainScreen]bounds]];
-        return self;
-    } else {
-        return nil;
-    }
+    self.view = [[ElectricSparkView alloc]initWithFrame:CGRectZero];
 }
 - (void)viewDidLoad
 {

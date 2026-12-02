@@ -70,51 +70,32 @@ BOOL areEqual(float a, float b)
 
 + (Vector2D*) randomInside:(CGRect)rect
 {
-    return [Vector2D withX:(rect.origin.x + (arc4random() % (int)rect.size.width)) Y:(rect.origin.y + (arc4random() % (int)rect.size.height))];
+    return [Vector2D withX:(rect.origin.x + rect.size.width * (float)drand48()) Y:(rect.origin.y + rect.size.height * (float)drand48())];
 }
 
 #pragma mark -
 #pragma mark Useful Constants
 
-static Vector2D* xAxis = nil;
-static Vector2D* yAxis = nil;
-static Vector2D* origin = nil;
-static Vector2D* xy = nil;
-
+// Each call returns a new vector: the instance methods mutate their receiver, so a shared
+// instance could be changed by one caller and seen by every other.
 + (Vector2D*) xAxis
 {
-    if(nil == xAxis)
-    {
-        xAxis = [Vector2D newWithX:1.0f Y:0.0f];
-    }
-    return xAxis;
+    return [Vector2D withX:1.0f Y:0.0f];
 }
 
 + (Vector2D*) yAxis
 {
-    if(nil == yAxis)
-    {
-        yAxis = [Vector2D newWithX:0.0f Y:1.0f];
-    }
-    return yAxis;
+    return [Vector2D withX:0.0f Y:1.0f];
 }
 
 + (Vector2D*) origin
 {
-    if(nil == origin)
-    {
-        origin = [Vector2D newWithX:0.0f Y:0.0f];
-    }
-    return origin;
+    return [Vector2D withX:0.0f Y:0.0f];
 }
 
 + (Vector2D*) xy
 {
-    if(nil == xy)
-    {
-        xy = [Vector2D newWithX:1.0f Y:1.0f];
-    }
-    return xy;
+    return [Vector2D withX:1.0f Y:1.0f];
 }
 
 #pragma mark -
@@ -157,7 +138,7 @@ static Vector2D* xy = nil;
     return (_x*_x + _y*_y);
 }
 
-- (BOOL) isEqual:(Vector2D*)other
+- (BOOL) isApproximatelyEqualTo:(Vector2D*)other
 {
     if (areEqual(_x, other.x) && areEqual(_y, other.y))
     {
@@ -205,9 +186,13 @@ static Vector2D* xy = nil;
     return self;
 }
 
+// Scales the vector down to the given length if it is longer; shorter vectors are unchanged.
 - (Vector2D*) limit:(float)limit
 {
-    return [[self normalize] mult:limit];
+    if ([self lengthSquared] > limit*limit) {
+        [[self normalize] mult:limit];
+    }
+    return self;
 }
 
 - (Vector2D*) add:(Vector2D*)other

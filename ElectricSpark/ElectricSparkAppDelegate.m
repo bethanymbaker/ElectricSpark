@@ -56,7 +56,7 @@
     }
     // Make a window and a viewcontroller
     self.window = [[UIWindow alloc]initWithWindowScene:(UIWindowScene *)scene];
-    self.window.rootViewController = [[ElectricSparkViewController alloc]initWithNibName:@"ElectricSparkViewController" bundle:Nil];
+    self.window.rootViewController = [[ElectricSparkViewController alloc]init];
     [self.window makeKeyAndVisible];
 }
 
