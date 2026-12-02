@@ -145,7 +145,7 @@
     }
     [self.pendingMerges removeAllObjects];
 }
-- (Vector2D *)calculateForceOn:(id)p1 dueTo:(id)p2
+- (Vector2D *)calculateForceOn:(Particle *)p1 dueTo:(Particle *)p2
 {
     Vector2D *force = [[Vector2D alloc]init];
     if (![p1 isEqual:p2]) {
