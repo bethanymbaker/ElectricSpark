@@ -26,6 +26,7 @@
 @property BOOL hydrogenAtomsMayForm;
 @property float timeInterval;
 @property BOOL simulateAntimatter;
+@property (strong, nonatomic) NSMutableArray *pendingMerges;
 @end
 
 @implementation ElectricSparkView
@@ -101,6 +102,7 @@
 - (void)calculateForces
 {
     BOOL hydrogenBreak = NO;
+    self.pendingMerges = [[NSMutableArray alloc]init];
     
     for (Particle *p1 in _listOfParticles) {
         Vector2D *force = [[Vector2D alloc]init];
@@ -119,6 +121,29 @@
            p1.force = force;
         }
     }
+    [self applyPendingMerges];
+}
+// Merges are collected during force calculation and applied here, after enumeration,
+// because removing/adding particles while iterating _listOfParticles throws at runtime.
+- (void)applyPendingMerges
+{
+    NSMutableSet *consumed = [[NSMutableSet alloc]init];
+    for (NSArray *pair in self.pendingMerges) {
+        Particle *p1 = pair[0];
+        Particle *p2 = pair[1];
+        if ([consumed containsObject:p1] || [consumed containsObject:p2]) {
+            continue;
+        }
+        Particle *particle = [[Particle alloc]initWithParticle:p1 andParticle:p2];
+        if (particle) {
+            [consumed addObject:p1];
+            [consumed addObject:p2];
+            [_listOfParticles removeObject:p1];
+            [_listOfParticles removeObject:p2];
+            [_listOfParticles addObject:particle];
+        }
+    }
+    [self.pendingMerges removeAllObjects];
 }
 - (Vector2D *)calculateForceOn:(id)p1 dueTo:(id)p2
 {
@@ -126,19 +151,18 @@
     if (![p1 isEqual:p2]) {
         Vector2D *r = [Vector2D sub:[p2 displacement] with:[p1 displacement]];
         if ([r isZero]) {
-            // Make new particle
-            Particle *particle = [[Particle alloc]initWithParticle:p1 andParticle:p2];
-            if (particle) {
-                [_listOfParticles removeObject:p1];
-                [_listOfParticles removeObject:p2];
-                [_listOfParticles addObject:particle];
-            }
+            // Make new particle (applied after the force loop; see applyPendingMerges)
+            [self.pendingMerges addObject:@[p1, p2]];
         } else {
             if ([p1 charge] && [p2 charge]) {
+                // Measure once and normalize a copy: -normalize rescales the receiver in place,
+                // which previously made every term after n=1 see a distance of 1.
+                float rLength = [r length];
+                Vector2D *forceDirection = [[r copy] normalize];
+                // charge is an int; cast so q1*q2/n is not integer division (which zeroed n >= 2).
+                float chargeProduct = (float)([p1 charge]*[p2 charge]);
                 for (int n = 1; n<_numberOfTaylorSeriesTerms; n++) {
-                    float rLength = [r length];
-                    Vector2D *forceDirection = [r normalize];
-                    float forceMagnitude = ([p1 charge]*[p2 charge]/n) * \
+                    float forceMagnitude = (chargeProduct/n) * \
                     powf((-1.0/[p1 radius]), (float)(n+1)) * \
                     powf(_deltaT/rLength, (float)(n));
                     
